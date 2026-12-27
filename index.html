@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Block Craft</title>
+  <style>
+    :root { --ink:#f8f8f1; --panel:#171a20cc; --grass:#63a33a; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#82c8ef; font-family:Arial, sans-serif; color:var(--ink); }
+    canvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; }
+    #hud { position:absolute; inset:0; pointer-events:none; }
+    #crosshair { position:absolute; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); }
+    #crosshair:before,#crosshair:after { content:""; position:absolute; background:#fff; box-shadow:0 0 2px #000; }
+    #crosshair:before { width:3px; height:22px; left:9.5px; } #crosshair:after { height:3px; width:22px; top:9.5px; }
+    #status { position:absolute; left:16px; top:14px; border-radius:8px; padding:8px 10px; background:var(--panel); font-size:14px; text-shadow:0 1px 2px #000; }
+    #hint { position:absolute; right:16px; top:14px; border-radius:8px; padding:8px 10px; background:var(--panel); font-size:13px; text-align:right; }
+    #hotbar { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:5px; pointer-events:auto; }
+    .slot { width:58px; height:58px; border:3px solid #5a5a5a; background:#1f2329dd; box-shadow:inset 0 0 0 2px #34383e,0 2px 6px #0007; border-radius:4px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:4px; position:relative; }
+    .slot.active { border-color:#fff; transform:translateY(-4px); } .slot .key { position:absolute; top:2px; left:4px; font-size:11px; color:#ddd; }
+    .cube { width:28px; height:28px; margin-bottom:3px; border:2px solid #0005; box-shadow:inset 4px 4px #fff3,inset -5px -5px #0003; }
+    .count { position:absolute; right:5px; bottom:2px; font-size:13px; font-weight:bold; text-shadow:1px 1px 2px #000; }
+    #start { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:4; min-width:280px; text-align:center; border-radius:12px; padding:24px; background:#1a1d23e8; box-shadow:0 12px 40px #0008; }
+    #start h1 { margin:0 0 8px; font-size:34px; letter-spacing:1px; } #start p { margin:8px 0 18px; color:#ddd; }
+    button { border:0; border-radius:6px; background:#69a53d; color:white; font-weight:bold; padding:12px 22px; cursor:pointer; box-shadow:inset 0 -4px #4d7e2d; }
+    #touch { display:none; position:absolute; inset:0; pointer-events:none; }
+    .stick { position:absolute; left:20px; bottom:92px; width:110px; height:110px; border:2px solid #ffffff55; border-radius:50%; background:#0002; pointer-events:auto; }
+    .stick:after { content:""; position:absolute; width:46px; height:46px; left:32px; top:32px; border-radius:50%; background:#ffffff55; }
+    .touch-actions { position:absolute; right:18px; bottom:92px; display:flex; gap:10px; pointer-events:auto; }
+    .touch-actions button { width:64px; height:64px; padding:0; border-radius:50%; background:#ffffff55; box-shadow:inset 0 -4px #ffffff22; font-size:12px; }
+    @media (pointer:coarse), (max-width:800px) { #touch { display:block; } #hint { display:none; } #hotbar { bottom:10px; } .slot { width:48px;height:48px; } }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="status">BLOCK CRAFT · Day 1</div>
+    <div id="hint">WASD move · Mouse look · Click block<br>Left mine · Right place · 1–6 select · Space jump</div>
+    <div id="crosshair"></div>
+    <div id="hotbar"></div>
+  </div>
+  <div id="start"><h1>BLOCK CRAFT</h1><p>Explore, mine, and build.</p><button id="play">Enter World</button></div>
+  <div id="touch"><div class="stick" id="stick"></div><div class="touch-actions"><button id="jump">JUMP</button><button id="mine">MINE</button><button id="place">PLACE</button></div></div>
+<script>
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2); W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)} addEventListener('resize',resize);resize();
+const palette={grass:'#6d9f3f',dirt:'#8a5a35',stone:'#858a88',wood:'#8c6238',leaves:'#3f7738',sand:'#d8ca83',brick:'#b95a43'};
+const blocks=[['Grass','#74a84a',64],['Dirt','#946943',64],['Stone','#858b8b',64],['Wood','#91683d',32],['Leaves','#477d3a',32],['Sand','#d0c17e',32]];
+let selected=0, inventory=blocks.map(b=>b[2]);
+function hotbar(){const el=document.getElementById('hotbar');el.innerHTML='';blocks.forEach((b,i)=>{const s=document.createElement('div');s.className='slot'+(i===selected?' active':'');s.innerHTML=`<span class="key">${i+1}</span><div class="cube" style="background:${b[1]}"></div><span class="count">${inventory[i]}</span>`;s.onclick=()=>selected=i;el.appendChild(s)})}hotbar();
+const world=new Map();
+function hash(x,z){return ((Math.sin(x*12.9898+z*78.233)*43758.5453)%1+1)%1}
+function ground(x,z){return Math.floor(2+hash(x,z)*2+Math.sin(x*.25)*.7+Math.cos(z*.22)*.6)}
+for(let x=-14;x<=14;x++)for(let z=-14;z<=14;z++){let h=ground(x,z);world.set(`${x},${h},${z}`,0);for(let y=h-1;y>=h-3;y--)world.set(`${x},${y},${z}`,y===h-3?2:1);if(hash(x,z)>0.82&&h>2&&Math.abs(x)>3){world.set(`${x},${h+1},${z}`,3);world.set(`${x},${h+2},${z}`,3);world.set(`${x},${h+3},${z}`,3);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let y=h+3;y<=h+4;y++)if(dx||dz)world.set(`${x+dx},${y},${z+dz}`,4)}}
+let px=0,py=ground(0,0)+2,pz=9, yaw=0,pitch=-0.12,vy=0,onground=false;
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key>=1&&e.key<=6){selected=+e.key-1;hotbar()}if(e.code==='Space')keys.jump=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+let started=false;
+canvas.addEventListener('click',()=>{if(started&&document.pointerLockElement!==canvas)canvas.requestPointerLock()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){yaw-=e.movementX*.0025;pitch=Math.max(-1.25,Math.min(.35,pitch-e.movementY*.002))}});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';canvas.requestPointerLock&&canvas.requestPointerLock()};
+let target=null;
+function project(x,y,z){const dx=x-px,dY=y-py,dz=z-pz;let cy=Math.cos(yaw),sy=Math.sin(yaw),rx=dx*cy-dz*sy,rz=dx*sy+dz*cy;let cp=Math.cos(pitch),sp=Math.sin(pitch),ry=dY*cp-rz*sp,rz2=dY*sp+rz*cp;const f=Math.min(W,H)*.9;if(rz2<.05)return null;const sx=W/2+(rx/rz2)*f,sy2=H/2-(ry/rz2)*f;return {x:sx,y:sy2,d:rz2,s:f/rz2}}
+function shade(hex,pct){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;r=Math.max(0,Math.min(255,r+pct));g=Math.max(0,Math.min(255,g+pct));b=Math.max(0,Math.min(255,b+pct));return`rgb(${r},${g},${b})`}
+function poly(points,fill,stroke='#0002'){ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.stroke()}
+function drawCube(x,y,z,type){const verts={a:project(x-.5,y-.5,z-.5),b:project(x+.5,y-.5,z-.5),c:project(x+.5,y-.5,z+.5),d:project(x-.5,y-.5,z+.5),e:project(x-.5,y+.5,z-.5),f:project(x+.5,y+.5,z-.5),g:project(x+.5,y+.5,z+.5),h:project(x-.5,y+.5,z+.5)};if(Object.values(verts).some(v=>!v))return;let base=[palette.grass,palette.dirt,palette.stone,palette.wood,palette.leaves,palette.sand][type];poly([verts.d,verts.c,verts.g,verts.h],shade(base,18));poly([verts.a,verts.d,verts.h,verts.e],shade(base,-28));poly([verts.b,verts.c,verts.g,verts.f],shade(base,-12));poly([verts.e,verts.f,verts.g,verts.h],shade(base,28));poly([verts.a,verts.b,verts.c,verts.d],shade(base,-35));}
+function hitTest(){target=null;let best=18;for(const [k] of world){const [x,y,z]=k.split(',').map(Number);let p=project(x,y,z);if(!p||p.d<.25||p.d>8)continue;const dx=x-px,dz=z-pz,dy=y-py;let cy=Math.cos(yaw),sy=Math.sin(yaw),rx=dx*cy-dz*sy,rz=dx*sy+dz*cy;let forward=rz*Math.cos(pitch)-dy*Math.sin(pitch);if(forward>0&&Math.abs(rx/rz)<.18&&Math.abs(dy/rz)<.18&&rz<best){best=rz;target=[x,y,z]}}}
+function sky(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#65b2df');g.addColorStop(.7,'#b9dded');g.addColorStop(1,'#e9d79e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.globalAlpha=.65;for(let i=0;i<5;i++){let x=((i*280-((performance.now()/100)%280)+W*2)% (W+300))-150,y=70+(i%3)*38;ctx.beginPath();ctx.ellipse(x,y,42,14,0,0,7);ctx.ellipse(x+35,y+4,30,11,0,0,7);ctx.fill()}ctx.globalAlpha=1}
+function render(){sky();let items=[...world.keys()].map(k=>{const a=k.split(',').map(Number);return {k,a,d:(a[0]-px)**2+(a[1]-py)**2+(a[2]-pz)**2}}).sort((a,b)=>b.d-a.d);for(const it of items){const [x,y,z]=it.a,t=world.get(it.k);drawCube(x,y,z,t)}hitTest();if(target){const [x,y,z]=target;ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;let p=project(x,y,z);if(p)ctx.strokeRect(p.x-p.s*.16,p.y-p.s*.16,p.s*.32,p.s*.32)}requestAnimationFrame(render)}
+let last=performance.now();function update(t){let dt=Math.min(.035,(t-last)/1000);last=t;if(started){let cy=Math.cos(yaw),sy=Math.sin(yaw);let mx=(keys.d?1:0)-(keys.a?1:0),mz=(keys.w?1:0)-(keys.s?1:0);let dx=(mx*cy-mz*sy)*3*dt,dz=(mx*sy+mz*cy)*3*dt;let nx=px+dx,nz=pz+dz;if(!world.has(`${Math.round(nx)},${ground(Math.round(nx),Math.round(nz))},${Math.round(nz)}`)||true){px=nx;pz=nz}vy-=10*dt;if(keys.jump&&onground){vy=5;onground=false}py+=vy*dt;let gh=ground(Math.round(px),Math.round(pz))+1.55;if(py<gh){py=gh;vy=0;onground=true}}hotbar();requestAnimationFrame(update)}update(performance.now());render();
+function mine(){if(!target)return;const [x,y,z]=target,t=world.get(`${x},${y},${z}`);if(t!==undefined){world.delete(`${x},${y},${z}`);inventory[t]=Math.min(99,(inventory[t]||0)+1);hotbar()}}
+function place(){if(!target)return;const [x,y,z]=target,t=selected;if(inventory[t]<=0)return;let nx=x,ny=y,nz=z;const dx=x-px,dz=z-pz;nx=x+(Math.abs(dx)>Math.abs(dz)?Math.sign(dx):0);if(!world.has(`${nx},${y},${z}`)){world.set(`${nx},${y},${z}`,t);inventory[t]--;hotbar()}}
+canvas.addEventListener('mousedown',e=>{if(!started)return;if(e.button===0)mine();if(e.button===2)place()});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+let stickTouch=null,stickVX=0,stickVZ=0;const stick=document.getElementById('stick');stick.addEventListener('touchstart',e=>{stickTouch=e.changedTouches[0].identifier});stick.addEventListener('touchmove',e=>{for(const q of e.changedTouches)if(q.identifier===stickTouch){let r=stick.getBoundingClientRect(),dx=q.clientX-(r.left+r.width/2),dy=q.clientY-(r.top+r.height/2);stickVX=Math.max(-1,Math.min(1,dx/45));stickVZ=Math.max(-1,Math.min(1,dy/45));}});stick.addEventListener('touchend',()=>{stickVX=0;stickVZ=0});
+const touchKeys={};document.getElementById('jump').ontouchstart=()=>{if(onground){vy=5;onground=false}};document.getElementById('mine').ontouchstart=mine;document.getElementById('place').ontouchstart=place;
+setInterval(()=>{if(stickVX||stickVZ&&started){let cy=Math.cos(yaw),sy=Math.sin(yaw);let mx=stickVX,mz=-stickVZ;px+=(mx*cy-mz*sy)*.06;pz+=(mx*sy+mz*cy)*.06}},16);
+let lookTouch=null,lastLX=0,lastLY=0;canvas.addEventListener('touchstart',e=>{if(!e.touches.length)return;let t=e.changedTouches[0];if(t.clientX<W*.45)return;lookTouch=t.identifier;lastLX=t.clientX;lastLY=t.clientY},{passive:true});canvas.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===lookTouch){yaw-= (t.clientX-lastLX)*.005;pitch=Math.max(-1.25,Math.min(.35,pitch-(t.clientY-lastLY)*.005));lastLX=t.clientX;lastLY=t.clientY;}},{passive:true});
+</script>
+</body>
+</html>
