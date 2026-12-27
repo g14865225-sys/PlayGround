@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#071a28" />
+  <title>Turbo Toad — Rocket Soccer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Turbo Toad rocket soccer game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✦</span><span>TURBO <b>TOAD</b></span><small>ROCKET SOCCER</small></div>
+      <div class="match-pill"><span class="live-dot"></span> EXHIBITION MATCH</div>
+      <button id="sound-toggle" class="icon-button" aria-label="Toggle sound">♫ <span>SOUND</span></button>
+    </header>
+    <section class="scoreboard" aria-live="polite">
+      <div class="team blue-team"><span class="team-icon">◆</span><span class="team-name">BLUE SHELLS</span><strong id="blue-score">0</strong></div>
+      <div class="clock"><span id="timer">2:00</span><small>ROUND 01</small></div>
+      <div class="team orange-team"><strong id="orange-score">0</strong><span class="team-name">KOOPA CREW</span><span class="team-icon">★</span></div>
+    </section>
+    <div class="match-callout" id="callout">KICK OFF!</div>
+    <section class="bottom-ui">
+      <div class="boost-widget"><div class="boost-label"><span>BOOST</span><b id="boost-value">100</b></div><div class="boost-track"><i id="boost-fill"></i></div><div class="boost-note">HOLD <kbd>SHIFT</kbd> TO BURN</div></div>
+      <div class="center-hint"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span class="hint-text">DRIVE</span><span class="keycap space-key">SPACE</span><span class="hint-text">JUMP</span></div>
+      <button id="pause-button" class="pause-button" aria-label="Pause game">Ⅱ</button>
+    </section>
+    <div class="mobile-controls" aria-label="Touch controls">
+      <div class="steering-pad">
+        <button data-control="left" aria-label="Steer left">◀</button><button data-control="right" aria-label="Steer right">▶</button>
+        <div class="pad-caption">STEER</div>
+      </div>
+      <div class="action-pad"><button data-control="boost" class="touch-boost">BOOST</button><button data-control="jump" class="touch-jump">JUMP</button></div>
+    </div>
+    <div class="overlay" id="overlay">
+      <div class="intro-card">
+        <div class="eyebrow"><span></span> MUSHROOM KINGDOM • ARENA 01</div>
+        <h1>SOCCER,<br><em>SUPERCHARGED.</em></h1>
+        <p>Hit the pitch. Launch the ball. Put the Koopa Crew in their shell.</p>
+        <div class="intro-stats"><div><strong>2:00</strong><small>ON THE CLOCK</small></div><div><strong>1 VS 1</strong><small>ARCADE MATCH</small></div><div><strong>∞</strong><small>GOOD VIBES</small></div></div>
+        <button class="play-button" id="play-button">START YOUR ENGINES <span>→</span></button>
+        <div class="control-line">WASD / ARROWS <i>DRIVE</i><b>•</b> SPACE <i>JUMP</i><b>•</b> SHIFT <i>BOOST</i></div>
+      </div>
+    </div>
+    <div class="pause-overlay hidden" id="pause-overlay"><div><span class="pause-icon">Ⅱ</span><h2>TAKE A BREATHER</h2><p>Your kart's not going anywhere.</p><button id="resume-button" class="play-button">BACK TO THE PITCH <span>→</span></button></div></div>
+    <div class="goal-banner hidden" id="goal-banner"><strong>GOOOAL!</strong><span id="goal-detail">WHAT A SHOT!</span></div>
+    <div class="toast" id="toast">MATCH OVER</div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
