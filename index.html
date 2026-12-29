@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>البرج الأسود — لعبة كاميرا الرعب</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="لعبة البرج الأسود"></canvas>
+
+<div id="noise"></div>
+<div id="vignette"></div>
+
+<section id="lobby" class="overlay visible">
+  <div class="brand"><span class="brand-kicker">نظام المراقبة 03</span><h1>البرج <b>الأسود</b></h1><p>مسحوا جميع المناطق — التقطوا الأدلة — اخلوا بالمركبة</p></div>
+  <div class="mode-grid">
+    <button class="mode-card" data-mode="minecraft">
+      <div class="mode-number">01</div><div class="mode-icon cube">⬡</div><div><small>وضع الدخول</small><h2>بيت البلوكات</h2><p>افحصوا المنزل والمباني</p></div><span class="enter">دخول →</span>
+    </button>
+    <button class="mode-card" data-mode="pubg">
+      <div class="mode-number">02</div><div class="mode-icon">◉</div><div><small>منطقة الهجوم</small><h2>البرية الحمراء</h2><p>ابحثوا عن المخلوقات</p></div><span class="enter">دخول →</span>
+    </button>
+    <button class="mode-card" data-mode="ocean">
+      <div class="mode-number">03</div><div class="mode-icon">≈</div><div><small>عمق البحر</small><h2>الهاوية الزرقاء</h2><p>استخدموا الكشاف لتجدوا الدليل</p></div><span class="enter">دخول →</span>
+    </button>
+  </div>
+  <button id="startAll" class="primary">بدء المهمة الكاملة</button>
+</section>
+
+<div id="hud">
+  <div class="hud-top">
+    <div class="status"><i></i><span id="zoneName">منطقة غير نشطة</span></div>
+    <div class="mission">الأهداف <b id="progress">0 / 3</b></div>
+  </div>
+  <div class="camera-ui">
+    <div class="rec"><b>●</b> REC <span id="recTime">00:00</span></div>
+    <div id="objective">اختروا منطقة للدخول</div>
+  </div>
+  <div id="battery"><span>⚡</span><div><i id="batteryFill"></i></div><b id="batteryText">100%</b></div>
+</div>
+
+<div id="interactPrompt"><kbd>E</kbd><span>تفاعل</span></div>
+
+<div id="tvModal" class="overlay">
+  <div class="tv-shell">
+    <div class="tv-screen"><div id="tvStatic"></div><div id="tvVisual"><div class="screen-copy"><small>تسجيل آخر من الكاميرا</small><strong id="tvTitle">ملف الدليل 01</strong></div></div></div>
+    <div class="tv-controls"><span id="tvStatus">تشغيل التسجيل</span><button id="closeTV">إغلاق الشاشة</button></div>
+  </div>
+</div>
+
+<div id="deathModal" class="overlay"><div class="death-card"><small>اتصال فقد</small><h1>تعرضت للهجوم</h1><p>عد إلى نقطة الدخول وحاول مجددًا.</p><button id="retry">إعادة المحاولة</button></div></div>
+
+<div id="touchControls"><div id="joystick"><i></i></div><div class="action-stack"><button id="flashBtn">الضوء</button><button id="cameraBtn">الكاميرا</button><button id="actionBtn">E</button></div></div>
+
+<script src="game.js"></script>
+</body>
+</html>
