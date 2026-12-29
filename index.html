@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ساحة النجاة</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;font-family:Tahoma,sans-serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:auto}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}.top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start}.stats{display:flex;gap:8px}.chip{background:linear-gradient(150deg,rgba(20,26,31,.88),rgba(10,12,14,.72));border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:bold}.health{position:absolute;top:58px;right:12px;width:min(280px,42vw)}.health b{font-size:11px}.bar{height:10px;background:#242729;border:2px solid #111;border-radius:6px;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90,#6edb54,#b6ec53);transition:.2s}.mini{position:absolute;left:14px;bottom:72px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(35,47,48,.82),rgba(8,13,15,.82));border:2px solid rgba(255,255,255,.22);overflow:hidden}.mini:after{content:'مِنْطَقَة آمنة';position:absolute;bottom:10px;left:0;width:100%;text-align:center;color:#fff;font-size:9px}.zone{position:absolute;border:2px solid rgba(255,184,77,.5);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);width:82%;height:82%}
+#joystick{position:absolute;right:24px;bottom:28px;width:150px;height:150px;border-radius:50%;background:rgba(20,25,28,.28);border:2px solid rgba(255,255,255,.16);pointer-events:auto}#stick{position:absolute;width:64px;height:64px;border-radius:50%;left:43px;top:43px;background:rgba(200,210,205,.38);border:2px solid rgba(255,255,255,.32)}.fire{position:absolute;left:28px;bottom:238px;width:82px;height:82px;border-radius:50%;background:radial-gradient(circle,#e6aa57,#b55b28);border:4px solid rgba(255,255,255,.28);pointer-events:auto;display:grid;place-items:center;font-size:28px}.aim{position:absolute;left:118px;bottom:216px;width:70px;height:70px;border-radius:50%;background:rgba(30,38,40,.55);border:2px solid rgba(255,255,255,.18);pointer-events:auto;display:grid;place-items:center;font-size:20px}.weapon{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(12,15,17,.72);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:7px 22px;text-align:center;font-size:12px}.weapon strong{display:block;font-size:15px;color:#f3cb66}
+#menu{position:fixed;inset:0;z-index:5;background:linear-gradient(120deg,#1c1f1d 0%,#66705a 58%,#252a28 58%,#191c1b 100%);display:flex;align-items:center;justify-content:center;color:white;direction:rtl}.menuCard{width:min(420px,88vw);text-align:center}.logo{font-size:clamp(42px,10vw,74px);font-weight:900;letter-spacing:-3px;color:#dce7c2;text-shadow:0 5px 0 #526052,0 9px 20px #000}.logo span{color:#e6b44a}.sub{font-size:13px;letter-spacing:5px;margin:-5px 0 40px}.button{width:100%;height:62px;border:0;border-radius:5px;background:linear-gradient(#edc360,#c98a29);color:#1a1a18;font-size:21px;font-weight:bold;box-shadow:0 5px 0 #80601f,0 12px 25px rgba(0,0,0,.35);cursor:pointer}.button:active{transform:translateY(3px);box-shadow:0 2px 0 #80601f}.mode{margin-top:18px;color:#ddd;font-size:13px}.mode i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#65da61;margin-left:6px}
+#end{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:rgba(0,0,0,.55);color:white;direction:rtl}.endCard{background:rgba(20,24,22,.94);border:1px solid #777;border-radius:10px;padding:28px;width:min(380px,86vw);text-align:center}.endCard h1{margin:0 0 8px;color:#edc360}.endCard p{color:#ccc}
+@media(max-width:700px){.mini{width:110px;height:110px}.aim{display:none}.weapon{bottom:8px}.fire{bottom:220px}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+ <div class="top"><div class="stats"><div class="chip" id="alive">👥 26</div><div class="chip" id="kills">⚡ 0</div></div><div class="chip" id="zoneText">المنطقة تتقلص</div></div>
+ <div class="health"><b>صحة</b><div class="bar"><i id="hp"></i></div></div>
+ <div class="mini"><div class="zone"></div></div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div class="fire" id="fire">◎</div><div class="aim" id="aim">◉</div>
+ <div class="weapon"><strong id="ammo">30 / 120</strong>AKM</div>
+</div>
+<div id="menu"><div class="menuCard"><div class="logo">BATTLEG<span>R</span>OUND</div><div class="sub">ميدان البقاء</div><button class="button" id="play">العب الآن</button><div class="mode"><i></i> سولو • الجزيرة</div></div></div>
+<div id="end"><div class="endCard"><h1 id="endTitle">فوز!</h1><p id="endText"></p><button class="button" id="again">العب مجددًا</button></div></div>
+<script>
+const canvas=c,ctx=c.getContext('2d');let W,H,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const world={w:2600,h:2200};let player,enemies,bullets,loot,game=false,keys={},aimDir={x:1,y:0},mouse={x:0,y:0},last=0,shake=0;
+function rand(a,b){return a+Math.random()*(b-a)}
+function reset(){player={x:1300,y:1100,r:15,a:0,hp:100,ammo:30,reserve:120,reload:0,fireCd:0};enemies=[];bullets=[];loot=[];for(let i=0;i<24;i++){let x,y;do{x=rand(100,2500);y=rand(100,2100)}while(Math.hypot(x-player.x,y-player.y)<280);enemies.push({x,y,r:14,hp:55,a:rand(0,6),cd:rand(.2,1),hit:0,move:rand(0,6)});}for(let i=0;i<18;i++)loot.push({x:rand(80,2520),y:rand(80,2120),r:8,type:i%3?'ammo':'med'});game=true;menu.style.display='none';end.style.display='none';alive.textContent='👥 25';kills.textContent='⚡ 0';hp.style.width='100%';}
+play.onclick=reset;again.onclick=reset;
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')shoot()});
+let joy={id:null,x:0,y:0};const js=joystick,stickEl=stick;
+js.addEventListener('pointerdown',e=>{joy.id=e.pointerId;js.setPointerCapture(e.pointerId);joyMove(e)});js.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});js.addEventListener('pointerup',()=>{joy.id=null;joy.x=joy.y=0;stickEl.style.transform=''});
+function joyMove(e){let r=js.getBoundingRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=48;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;stickEl.style.transform=`translate(${dx}px,${dy}px)`}
+function shoot(){if(!game||player.fireCd>0||player.reload>0)return;if(player.ammo<=0){reload();return}player.ammo--;player.fireCd=.12;let spread=rand(-.035,.035),a=Math.atan2(aimDir.y,aimDir.x)+spread;bullets.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*780,vy:Math.sin(a)*780,life:.9,enemy:false});shake=4}
+fire.addEventListener('pointerdown',e=>{e.stopPropagation();shoot()});function reload(){if(player.reload<=0&&player.reserve>0&&player.ammo<30){player.reload=1.5}}
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.target===canvas){mouse.x=e.clientX;mouse.y=e.clientY}});
+function finish(win){game=false;end.style.display='grid';endTitle.textContent=win?'فوز ساحق!':'تم القضاء عليك';endText.text=id=>{endText.textContent=(win?'بقيت على قيد الحياة':'لقد أبليت بلاءً حسنًا')+' • القتلى: '+document.getElementById('kills').textContent.replace(/[^0-9]/g,'')};endText.text}
+// obstacle-like buildings
+const buildings=[{x:350,y:420,w:230,h:150},{x:960,y:250,w:180,h:260},{x:1560,y:520,w:300,h:170},{x:2050,y:980,w:210,h:180},{x:650,y:1450,w:260,h:190},{x:1480,y:1500,w:180,h:270},{x:2200,y:1700,w:290,h:150}];
+function blocked(x,y,r=14){if(x<r||y<r||x>world.w-r||y>world.h-r)return true;for(const b of buildings){if(x+r>b.x&&x-r<b.x+b.w&&y+r>b.y&&y-r<b.y+b.h)return true}return false}
+function update(dt){if(!game)return;player.fireCd=Math.max(0,player.fireCd-dt);if(player.reload>0){player.reload-=dt;if(player.reload<=0){let n=Math.min(30-player.ammo,player.reserve);player.ammo+=n;player.reserve-=n;ammo.textContent=player.ammo+' / '+player.reserve}}
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}let sp=210*dt;if(!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;if(!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
+let cx=W/2,cy=H/2;let sx=player.x-(mouse.x-W/2),sy=player.y-(mouse.y-H/2); // desktop aim relative
+if(mouse.x||mouse.y){aimDir={x:mouse.x-cx,y:mouse.y-cy};l=Math.hypot(aimDir.x,aimDir.y)||1;aimDir.x/=l;aimDir.y/=l}
+if(keys.r)reload();
+for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(blocked(b.x,b.y,2)||b.life<=0){bullets.splice(i,1);continue}if(!b.enemy){for(let j=enemies.length-1;j>=0;j--){let e=enemies[j];if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+4){e.hp-=22;e.hit=.12;bullets.splice(i,1);if(e.hp<=0){enemies.splice(j,1);let n=25-enemies.length;alive.textContent='👥 '+n;kills.textContent='⚡ '+(24-enemies.length)}break}}}else if(Math.hypot(b.x-player.x,b.y-player.y)<player.r+3){bullets.splice(i,1);player.hp-=7;hp.style.width=Math.max(0,player.hp)+'%'}}
+for(let e of enemies){e.hit=Math.max(0,e.hit-dt);let d=Math.hypot(player.x-e.x,player.y-e.y);let a=Math.atan2(player.y-e.y,player.x-e.x);e.a=a;if(d<600){let mx=Math.cos(a)*dt*(d<180?-18:42),my=Math.sin(a)*dt*(d<180?-18:42);if(!blocked(e.x+mx,e.y))e.x+=mx;if(!blocked(e.x,e.y+my))e.y+=my;e.cd-=dt;if(d<430&&e.cd<=0){e.cd=rand(.7,1.4);let ba=a+rand(-.12,.12);bullets.push({x:e.x+Math.cos(ba)*18,y:e.y+Math.sin(ba)*18,vx:Math.cos(ba)*520,vy:Math.sin(ba)*520,life:1.4,enemy:true})}}else{e.move+=dt*.5;e.x+=Math.cos(e.move)*dt*15;e.y+=Math.sin(e.move)*dt*15}}
+for(let i=loot.length-1;i>=0;i--){let o=loot[i];if(Math.hypot(player.x-o.x,player.y-o.y)<30){if(o.type==='med')player.hp=Math.min(100,player.hp+28);else player.reserve=Math.min(180,player.reserve+30);loot.splice(i,1);hp.style.width=player.hp+'%';ammo.text=0}}
+if(player.hp<=0)finish(false);if(enemies.length===0)finish(true);alive.textContent='👥 '+(enemies.length+1)}
+function draw(){ctx.clearRect(0,0,W,H);let camx=player.x-W/2,camy=player.y-H/2;ctx.save();ctx.translate(-camx+(shake?rand(-shake,shake):0),-camy+(shake?rand(-shake,shake):0));shake*=.85;
+// terrain
+ctx.fillStyle='#5d7447';ctx.fillRect(0,0,world.w,world.h);ctx.fillStyle='#657b4b';for(let y=20;y<world.h;y+=80)for(let x=(y%160?40:80);x<world.w;x+=160){ctx.beginPath();ctx.arc(x,y,rand(2,5),0,7);ctx.fill()}ctx.fillStyle='#9d9b78';ctx.fillRect(0,0,world.w,12);ctx.fillStyle='rgba(30,60,35,.35)';ctx.beginPath();ctx.ellipse(850,900,520,260,0.3,0,7);ctx.fill();
+// roads
+ctx.strokeStyle='#8c8768';ctx.lineCap='round';ctx.lineWidth=90;ctx.beginPath();ctx.moveTo(-50,1180);ctx.bezierCurveTo(500,900,900,1250,1400,980);ctx.bezierCurveTo(1800,780,2100,1200,2650,1000);ctx.stroke();ctx.strokeStyle='#a79d72';ctx.lineWidth=72;ctx.stroke();
+// loot
+for(let o of loot){ctx.fillStyle=o.type==='med'?'#d94b49':'#e4bd49';ctx.fillRect(o.x-7,o.y-7,14,14);ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.fillText(o.type==='med'?'+':'●',o.x-3,o.y+4)}
+// buildings
+for(let b of buildings){ctx.fillStyle='#77786d';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#aaa58e';ctx.fillRect(b.x+8,b.y+8,b.w-16,b.h-16);ctx.strokeStyle='#55594f';ctx.lineWidth=5;ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#414a46';ctx.fillRect(b.x+b.w*.32,b.y+b.h*.35,b.w*.36,b.h*.18)}
+// enemies
+for(let e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.fillStyle=e.hit?'#fff':'#4b4037';ctx.beginPath();ctx.arc(0,0,e.r,0,7);ctx.fill();ctx.fillStyle='#263b2d';ctx.fillRect(-4,-18,8,36);ctx.fillStyle='#b9a27f';ctx.fillRect(8,-4,24,8);ctx.restore()}
+// player
+ctx.save();ctx.translate(player.x,player.y);ctx.rotate(Math.atan2(aimDir.y,aimDir.x));ctx.fillStyle='#3a6b78';ctx.beginPath();ctx.arc(0,0,player.r,0,7);ctx.fill();ctx.fillStyle='#d0a96d';ctx.fillRect(-5,-18,10,36);ctx.fillStyle='#1d2526';ctx.fillRect(10,-5,32,10);ctx.restore();
+// bullets
+ctx.fillStyle='#ffe084';for(let b of bullets){ctx.beginPath();ctx.arc(b.x,b.y,b.enemy?3:2.5,0,7);ctx.fill()}
+ctx.restore();}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;if(game)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script></body></html>
