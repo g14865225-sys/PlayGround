@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>تيك تشالنج</title>
+  <style>
+    :global(*) { box-sizing: border-box; }
+    :root { --pink:#fe2c55; --cyan:#25f4ee; --ink:#07070a; --card:#15151d; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; min-height:100dvh; overflow:hidden; font-family:Tajawal,Arial,sans-serif; background:#09090d; color:#fff; }
+    button { font:inherit; }
+    .app { min-height:100dvh; display:grid; grid-template-columns:minmax(360px,1fr) 320px; max-width:1180px; margin:auto; background:#09090d; }
+    .stage { position:relative; min-height:100dvh; overflow:hidden; background:linear-gradient(150deg,#20212a 0%,#111118 48%,#07070a 100%); }
+    .stage::before { content:""; position:absolute; inset:-20%; opacity:.22; background:repeating-linear-gradient(115deg,transparent 0 38px,#fff 39px 40px,transparent 41px 80px); transform:rotate(-8deg); }
+    .glow { position:absolute; width:360px; height:360px; border-radius:50%; filter:blur(80px); opacity:.16; }
+    .glow.one { background:var(--pink); left:-180px; top:-100px; }
+    .glow.two { background:var(--cyan); right:-240px; bottom:-120px; }
+
+    .topbar { position:absolute; z-index:10; top:0; left:0; right:0; height:78px; display:flex; align-items:center; justify-content:space-between; padding:18px 22px; }
+    .logo { display:flex; align-items:center; gap:9px; font-size:20px; font-weight:900; }
+    .logo-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:linear-gradient(135deg,var(--cyan) 0 45%,var(--pink) 46%); box-shadow:0 0 24px #fe2c5538; color:#111; transform:rotate(-5deg); }
+    .score { direction:ltr; display:flex; gap:8px; align-items:center; }
+    .score span { font-weight:900; }
+    .heart { color:var(--pink); text-shadow:0 0 12px #fe2c55; }
+
+    .feed { position:absolute; z-index:5; inset:78px 0 104px; display:grid; place-items:center; }
+    .card { position:relative; width:min(78%,390px); aspect-ratio:9/11; max-height:58vh; border-radius:28px; overflow:hidden; background:var(--card); border:1px solid #ffffff12; box-shadow:0 28px 70px #000a; }
+    .art { position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(145deg,#1c1d27,#0d0d12); }
+    .art::before { content:""; position:absolute; width:56%; aspect-ratio:1; border-radius:50%; background:linear-gradient(135deg,var(--cyan),var(--pink)); filter:blur(.2px); opacity:.9; box-shadow:-18px 12px 0 #25f4ee55,18px -12px 0 #fe2c5555; }
+    .art[data-emoji]::after { content:attr(data-emoji); position:absolute; font-size:76px; filter:drop-shadow(0 10px 18px #0008); }
+    .card-info { position:absolute; z-index:2; left:18px; right:18px; bottom:18px; text-align:right; }
+    .creator { display:flex; align-items:center; gap:8px; font-weight:900; margin-bottom:9px; }
+    .avatar { width:34px; height:34px; border:2px solid #fff; border-radius:50%; display:grid; place-items:center; background:linear-gradient(135deg,#f6c35a,#eb4e7a); font-size:16px; }
+    .caption { font-size:17px; line-height:1.55; font-weight:700; text-shadow:0 2px 8px #000; }
+    .tags { color:#8dfcff; margin-top:5px; font-size:13px; }
+
+    .actions { position:absolute; z-index:10; left:16px; bottom:78px; display:flex; flex-direction:column; gap:13px; direction:ltr; }
+    .action { width:52px; height:52px; border:0; border-radius:50%; background:#15151de8; color:#fff; display:grid; place-items:center; cursor:pointer; box-shadow:0 8px 20px #0005; transition:.16s ease; }
+    .action:active { transform:scale(.88); }
+    .action span { display:block; font-size:10px; direction:rtl; margin-top:-5px; }
+    .action.like.active { color:#fff; background:var(--pink); }
+
+    .answerbar { position:absolute; z-index:12; left:0; right:0; bottom:0; height:104px; display:flex; align-items:center; justify-content:center; gap:10px; padding:12px 14px calc(12px + env(safe-area-inset-bottom)); direction:ltr; background:linear-gradient(0deg,#09090dfc 58%,transparent); }
+    .answer { direction:rtl; height:58px; min-width:0; flex:1; max-width:190px; border:1px solid #ffffff18; border-radius:18px; background:#1b1b24; color:#fff; font-weight:900; cursor:pointer; transition:.15s; }
+    .answer:active { transform:translateY(3px); }
+    .answer.correct { background:#1dd58b; border-color:#78ffbe; }
+    .answer.wrong { background:#e84e68; border-color:#ff9baa; }
+
+    .side { border-right:1px solid #ffffff0b; background:#101016; padding:22px 18px; overflow-y:auto; direction:rtl; }
+    .panel-title { font-size:13px; color:#aaaab5; margin:8px 0 12px; }
+    .rank { display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:14px; margin-bottom:7px; background:#17171f; }
+    .rank.me { background:linear-gradient(90deg,#fe2c5524,#25f4ee10); border:1px solid #fe2c5538; }
+    .rank-num { width:22px; text-align:center; color:#777783; font-size:12px; }
+    .rank .avatar { width:38px; height:38px; }
+    .rank-name { flex:1; font-size:13px; font-weight:800; }
+    .rank-score { direction:ltr; color:#ddd; font-size:12px; }
+    .challenge { margin-top:18px; border-radius:18px; padding:16px; background:linear-gradient(135deg,#fe2c5522,#25f4ee12); border:1px solid #ffffff10; }
+    .challenge strong { display:block; margin-bottom:8px; }
+    .challenge p { margin:0; color:#bbb; font-size:13px; line-height:1.7; }
+
+    .overlay { position:absolute; z-index:30; inset:0; display:none; place-items:center; background:#08080ccc; backdrop-filter:blur(10px); }
+    .overlay.show { display:grid; }
+    .modal { width:min(330px,calc(100% - 40px)); border-radius:26px; padding:28px 22px 22px; text-align:center; background:#17171f; border:1px solid #ffffff14; box-shadow:0 30px 80px #000c; }
+    .modal h1 { margin:8px 0 5px; font-size:27px; }
+    .modal p { color:#aaaab5; margin:5px 0 18px; }
+    .statrow { display:flex; justify-content:center; gap:28px; margin:18px 0 22px; direction:ltr; }
+    .statrow strong { display:block; font-size:25px; }
+    .statrow small { color:#888894; }
+    .restart { width:100%; height:56px; border:0; border-radius:17px; background:linear-gradient(90deg,var(--pink),#ff6b52); color:#fff; font-weight:900; cursor:pointer; }
+    .toast { position:absolute; z-index:25; top:88px; left:50%; transform:translate(-50%,-20px); opacity:0; border-radius:14px; padding:10px 16px; background:#fff; color:#111; font-weight:900; transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    @media(max-width:760px) { .app { display:block; } .side { display:none; } .stage { height:100dvh; } .card { width:min(82%,390px); max-height:62vh; } }
+    @media(max-height:650px) { .feed { inset:68px 0 92px; } .topbar { height:68px; } .card { max-height:64vh; } .answerbar { height:92px; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="stage" id="stage">
+      <div class="glow one"></div><div class="glow two"></div>
+      <header class="topbar">
+        <div class="logo"><span class="logo-mark">▶</span><span>تيك تشالنج</span></div>
+        <div class="score"><span class="heart">♥</span><span id="score">0</span></div>
+      </header>
+
+      <div class="feed">
+        <article class="card">
+          <div class="art" id="art" data-emoji="🔥"></div>
+          <div class="card-info">
+            <div class="creator"><div class="avatar" id="avatar">ن</div><span id="creator">نورة سويت</span></div>
+            <div class="caption" id="caption">اختبر سرعة بديهتك! اختر الإجابة الصح قبل ما يخلص الوقت 🔥</div>
+            <div class="tags" id="tags">#تحدي #ألغاز #ترند</div>
+          </div>
+        </article>
+      </div>
+
+      <aside class="actions">
+        <button class="action like" id="like" aria-label="إعجاب">♥<span id="likes">24.8ك</span></button>
+        <button class="action" id="share" aria-label="مشاركة">↗<span>شارك</span></button>
+      </aside>
+
+      <div class="answerbar" id="answers"></div>
+      <div class="toast" id="toast">صحيح! +100</div>
+
+      <div class="overlay" id="overlay">
+        <div class="modal">
+          <div style="font-size:44px">🏆</div>
+          <h1>خلص التحدي!</h1>
+          <p>نتيجتك الرائعة اليوم</p>
+          <div class="statrow"><div><strong id="finalScore">0</strong><small>نقاط</small></div><div><strong id="finalCombo">0</strong><small>أحسن كومبو</small></div></div>
+          <button class="restart" id="restart">العب مرة ثانية</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="panel-title">المتصدرون اليوم</div>
+      <div class="rank"><span class="rank-num">1</span><div class="avatar">ر</div><span class="rank-name">ريم الذهبي</span><span class="rank-score">2,850</span></div>
+      <div class="rank"><span class="rank-num">2</span><div class="avatar">م</div><span class="rank-name">ماجد كليكس</span><span class="rank-score">2,640</span></div>
+      <div class="rank"><span class="rank-num">3</span><div class="avatar">ل</div><span class="rank-name">ليلى ٩٧</span><span class="rank-score">2,310</span></div>
+      <div class="rank me"><span class="rank-num">—</span><div class="avatar">أ</div><span class="rank-name">أنت</span><span class="rank-score" id="sideScore">0</span></div>
+      <div class="challenge"><strong>تحدي اليوم 🔥</strong><p>جاوب على 10 تحديات بدون غلطة واحصل على وسام السرعة الذهبية.</p></div>
+    </aside>
+  </main>
+
+  <script>
+    const questions = [
+      {emoji:'🍕', creator:'سالم فوتو', avatar:'س', caption:'كم مثلثًا تكمل البيتزا؟', tags:'#فكر_سريع #بيتزا', answers:['6','8','10','12'], correct:1},
+      {emoji:'🌙', creator:'دانا ستوري', avatar:'د', caption:'ما الكوكب الأقرب للشمس؟', tags:'#علوم #اختبر_معلوماتك', answers:['الزهرة','عطارد','المريخ','زحل'], correct:1},
+      {emoji:'⚽', creator:'فهد جول', avatar:'ف', caption:'كم لاعبًا في فريق كرة القدم داخل الملعب؟', tags:'#رياضة #تحدي', answers:['9','10','11','12'], correct:2},
+      {emoji:'🧠', creator:'نورة سويت', avatar:'ن', caption:'أي كلمة ليست لونًا؟', tags:'#لغز #ذكاء', answers:['أزرق','تفاح','أخضر','ذهبي'], correct:1},
+      {emoji:'🐙', creator:'عالم البحر', avatar:'ع', caption:'كم ذراعًا للأخطبوط؟', tags:'#حيوانات #معلومة', answers:['6','7','8','10'], correct:2},
+      {emoji:'🎵', creator:'مايا موود', avatar:'م', caption:'ما الآلة الموسيقية ذات المفاتيح؟', tags:'#موسيقى #ذوق', answers:['كمان','بيانو','طبل','كمانجة'], correct:1},
+      {emoji:'🗺️', creator:'رحّال', avatar:'ر', caption:'ما عاصمة المملكة العربية السعودية؟', tags:'#جغرافيا #اختبر نفسك', answers:['جدة','الرياض','مكة','الدمام'], correct:1},
+      {emoji:'💧', creator:'تحدي ذكي', avatar:'ت', caption:'ما درجة تجمد الماء؟', tags:'#علوم #سؤال_سريع', answers:['0°م','10°م','50°م','100°م'], correct:0},
+      {emoji:'🐝', creator:'منار الطبيعة', avatar:'م', caption:'ماذا تصنع النحلة؟', tags:'#طبيعة #هل_تعلم', answers:['حرير','عسل','قطن','خشب'], correct:1},
+      {emoji:'🎮', creator:'لاعب 404', avatar:'ل', caption:'أيهم ليس جهاز ألعاب؟', tags:'#العاب #اختار صح', answers:['بلايستيشن','إكس بوكس','سويتش','مايكرويف'], correct:3}
+    ];
+
+    let index=0, score=0, combo=0, bestCombo=0, locked=false;
+    const art=document.getElementById('art'), answersEl=document.getElementById('answers');
+    function render(){
+      locked=false;
+      const q=questions[index];
+      art.dataset.emoji=q.emoji;
+      document.getElementById('creator').textContent=q.creator;
+      document.getElementById('avatar').textContent=q.avatar;
+      document.getElementById('caption').textContent=q.caption;
+      document.getElementById('tags').textContent=q.tags;
+      answersEl.innerHTML='';
+      q.answers.forEach((a,i)=>{ const b=document.createElement('button'); b.className='answer'; b.textContent=a; b.onclick=()=>choose(i,b); answersEl.appendChild(b); });
+    }
+    function choose(i,button){
+      if(locked)return;
+      locked=true;
+      const q=questions[index];
+      if(i===q.correct){
+        combo++; bestCombo=Math.max(bestCombo,combo); score+=100+(combo-1)*25;
+        button.classList.add('correct'); showToast('صح! +' +(100+(combo-1)*25));
+      }else{ combo=0; button.classList.add('wrong'); answersEl.children[q.correct].classList.add('correct'); showToast('خطأ!'); }
+      document.getElementById('score').textContent=score;
+      document.getElementById('sideScore').textContent=score;
+      setTimeout(()=>{ index++; if(index>=questions.length)finish(); else render(); },650);
+    }
+    function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t.timer); t.timer=setTimeout(()=>t.classList.remove('show'),600); }
+    function finish(){ document.getElementById('finalScore').textContent=score; document.getElementById('finalCombo').textContent=bestCombo; document.getElementById('overlay').classList.add('show'); }
+    document.getElementById('restart').onclick=()=>{ index=0; score=0; combo=0; bestCombo=0; document.getElementById('score').textContent='0'; document.getElementById('sideScore').textContent='0'; document.getElementById('overlay').classList.remove('show'); render(); };
+    document.getElementById('like').onclick=e=>{ e.currentTarget.classList.toggle('active'); document.getElementById('likes').textContent=e.currentTarget.classList.contains('active')?'24.9ك':'24.8ك'; };
+    document.getElementById('share').onclick=async()=>{ try{ await navigator.share?.({title:'تيك تشالنج',text:'اختبر سرعتك في التحدي!'}); }catch{} showToast('تمت المشاركة'); };
+    render();
+  </script>
+</body>
+</html>
