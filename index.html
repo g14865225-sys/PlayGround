@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Loop — فيديوهات سريعة</title>
+  <style>
+    :root{--pink:#fe2c55;--cyan:#25f4ee;--bg:#090909;--panel:#111}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#fff;font-family:Arial,system-ui,-apple-system,sans-serif}
+    button{border:0;color:inherit;font:inherit;cursor:pointer}
+    #app{height:100%;display:flex;justify-content:center;background:#050505}
+    .phone{position:relative;width:min(100vw,430px);height:100%;overflow:hidden;background:#111}
+    .feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+    .feed::-webkit-scrollbar{display:none}
+    .post{position:relative;height:100%;scroll-snap-align:start;overflow:hidden;background:#222}
+    .post video,.post .fake-video{position:absolute;width:100%;height:100%;object-fit:cover}
+    .fake-video{overflow:hidden}
+    .scene1{background:linear-gradient(150deg,#f6b46e 0 50%,#cf697b 51% 100%)}
+    .scene2{background:linear-gradient(135deg,#9bd7ff,#6e72ce 55%,#25336c)}
+    .scene3{background:linear-gradient(160deg,#b8e05f,#4b8c5b 55%,#143c35)}
+    .sky{position:absolute;inset:0;background:radial-gradient(circle at 70% 22%,#fff 0 2%,#fff0 3%),linear-gradient(transparent 55%,#0005)}
+    .person{position:absolute;left:50%;bottom:-4%;width:210px;height:68%;transform:translateX(-50%)}
+    .head{position:absolute;width:74px;height:90px;border-radius:48% 48% 44% 44%;background:#a96d45;left:68px;top:20px;box-shadow:0 -11px 0 5px #241a17}
+    .hair{position:absolute;width:92px;height:58px;border-radius:55% 55% 30% 30%;background:#241a17;left:59px;top:8px}
+    .body{position:absolute;width:190px;height:260px;border-radius:80px 80px 20px 20px;background:#fff7e8;left:10px;top:145px}
+    .scene2 .body{background:#ff5f67}.scene2 .head{background:#d89d73}.scene2 .hair{background:#3a2520}
+    .scene3 .body{background:#302d54}.scene3 .head{background:#65412f}.scene3 .hair{background:#171018}
+    .overlay{position:absolute;inset:0;background:linear-gradient(0deg,#000b 0,transparent 32%,transparent 75%,#0003)}
+    .topbar{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:0;right:0;height:46px;display:flex;align-items:flex-start;justify-content:center;gap:22px;font-weight:700;text-shadow:0 1px 5px #000}
+    .topbar span{opacity:.75;padding:8px 2px}.topbar .active{opacity:1;border-bottom:3px solid #fff}
+    .search{position:absolute;left:18px;top:13px;font-size:23px}
+    .bottom-info{position:absolute;z-index:4;bottom:72px;left:14px;width:72%;text-shadow:0 1px 4px #000}
+    .creator{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px}.caption{font-size:14px;line-height:1.35;margin:7px 0}.music{font-size:13px}.verified{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#20b7ff;font-size:10px}
+    .actions{position:absolute;z-index:5;right:9px;bottom:74px;width:54px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+    .avatar-wrap{position:relative;height:55px;margin-bottom:2px}.avatar{width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:linear-gradient(135deg,#ffc04e,#fe2c55);display:grid;place-items:center;font-size:25px}.follow{position:absolute;width:21px;height:21px;border-radius:50%;background:var(--pink);bottom:-3px;left:14px;font-weight:bold;font-size:16px}
+    .action{background:none;padding:0;width:52px;font-size:11px;text-shadow:0 1px 4px #000}.action svg{display:block;margin:0 auto 2px;filter:drop-shadow(0 1px 3px #000)}.action b{font-size:19px}.liked svg{fill:var(--pink)}
+    .nav{position:absolute;z-index:20;bottom:0;left:0;right:0;height:58px;padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:space-around;background:#090909e8;border-top:1px solid #ffffff12}
+    .nav-item{background:none;min-width:54px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:#aaa}.nav-item.active{color:#fff}.nav-icon{font-size:21px;line-height:20px}.create{width:48px!important;height:32px!important;border-radius:9px!important;background:linear-gradient(90deg,var(--cyan) 0 32%,#fff 32% 68%,var(--pink) 68%)!important;box-shadow:-3px 0 0 var(--cyan),3px 0 0 var(--pink)!important;color:#111!important;font-size:25px!important;font-weight:bold}
+    .modal{position:absolute;z-index:50;inset:0;background:#090909f2;display:none;flex-direction:column}.modal.open{display:flex}.modal-head{height:68px;padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.modal-title{font-weight:800}.camera-view{position:relative;margin:12px 16px 0;height:calc(100% - 260px);min-height:280px;border-radius:14px;overflow:hidden;background:#222}.camera-view video{width:100%;height:100%;object-fit:cover}.record-controls{height:150px;display:flex;align-items:center;justify-content:center;gap:35px}.record-btn{width:72px;height:72px;border:5px solid #fff;border-radius:50%;background:var(--pink);box-shadow:inset 0 0 0 5px #090909}.record-btn.recording{animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(.88)}}
+    .switch,.close{background:#ffffff12;width:40px;height:40px;border-radius:50%;font-size:20px}.progress{position:absolute;top:8px;left:8px;right:8px;height:4px;border-radius:3px;background:#ffffff55}.progress i{display:block;width:0;height:100%;background:var(--pink);border-radius:3px}.camera-error{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#ccc}
+    .toast{position:absolute;z-index:100;left:50%;bottom:80px;transform:translate(-50%,20px);background:#fff;color:#111;border-radius:20px;padding:10px 16px;font-size:13px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .comments{position:absolute;z-index:40;left:0;right:0;bottom:0;height:60%;background:#171717;border-radius:18px 18px 0 0;display:none;flex-direction:column}.comments.open{display:flex}.comments-head{text-align:center;padding:12px;border-bottom:1px solid #ffffff12}.comment-list{flex:1;padding:14px;overflow:auto}.comment-row{display:flex;gap:10px;margin-bottom:15px}.comment-row i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#25f4ee,#fe2c55);display:grid;place-items:center;font-style:normal}.comment-input{height:64px;display:flex;padding:8px 12px;gap:8px}.comment-input input{flex:1;border:0;border-radius:20px;background:#292929;color:#fff;padding:0 14px}.comment-input button{border-radius:20px;background:var(--pink);padding:0 15px}
+    @media(min-width:431px){.phone{border-left:1px solid #222;border-right:1px solid #222}}
+  </style>
+</head>
+<body>
+<div id="app"><main class="phone">
+  <div class="feed" id="feed">
+    <article class="post"><div class="fake-video scene1"><div class="sky"></div><div class="person"><div class="hair"></div><div class="head"></div><div class="body"></div></div></div><div class="overlay"></div><div class="topbar"><div class="search">⌕</div><span>متابعة</span><span class="active">من أجلك</span></div>
+      <div class="bottom-info"><div class="creator">سارة نور <span class="verified">✓</span></div><div class="caption">يوم في المدينة .. كيانك الحلو 🌅 #جمال #عربي</div><div class="music">♫ الصوت الأصلي - سارة نور</div></div>
+      <aside class="actions"><div class="avatar-wrap"><div class="avatar">س</div><button class="follow">+</button></div><button class="action like"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.04 6.04 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff"/></svg><span>128K</span></button><button class="action comment"><b>◯</b><span>2,841</span></button><button class="action save"><b>⌑</b><span>حفظ</span></button><button class="action share"><b>↗</b><span>مشاركة</span></button></aside>
+    </article>
+    <article class="post"><div class="fake-video scene2"><div class="sky"></div><div class="person"><div class="hair"></div><div class="head"></div><div class="body"></div></div></div><div class="overlay"></div>
+      <div class="bottom-info"><div class="creator">omar.snap <span class="verified">✓</span></div><div class="caption">يوميات البحر، هدوء ما يشبهه شيء 🌊 #بحر #trending</div><div class="music">♫ نسيم الليل - موسيقى أصلية</div></div>
+      <aside class="actions"><div class="avatar-wrap"><div class="avatar">ع</div><button class="follow">+</button></div><button class="action like"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.04 6.04 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff"/></svg><span>91K</span></button><button class="action comment"><b>◯</b><span>1,204</span></button><button class="action save"><b>⌑</b><span>حفظ</span></button><button class="action share"><b>↗</b><span>مشاركة</span></button></aside>
+    </article>
+    <article class="post"><div class="fake-video scene3"><div class="sky"></div><div class="person"><div class="hair"></div><div class="head"></div><div class="body"></div></div></div><div class="overlay"></div>
+      <div class="bottom-info"><div class="creator">نورة لايف <span class="verified">✓</span></div><div class="caption">ابتداء خطة صحية جديدة 💚 شاركوا نشاطكم اليوم #رياضة</div><div class="music">♫ صوت طبيعة - نورة لايف</div></div>
+      <aside class="actions"><div class="avatar-wrap"><div class="avatar">ن</div><button class="follow">+</button></div><button class="action like"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A6.04 6.04 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff"/></svg><span>203K</span></button><button class="action comment"><b>◯</b><span>3,922</span></button><button class="action save"><b>⌑</b><span>حفظ</span></button><button class="action share"><b>↗</b><span>مشاركة</span></button></aside>
+    </article>
+  </div>
+  <nav class="nav"><button class="nav-item active"><span class="nav-icon">⌂</span><span>الرئيسية</span></button><button class="nav-item"><span class="nav-icon">⌕</span><span>اكتشف</span></button><button class="nav-item create" id="create">+</button><button class="nav-item"><span class="nav-icon">▣</span><span>الصندوق</span></button><button class="nav-item"><span class="nav-icon">♙</span><span>أنا</span></button></nav>
+  <section class="comments" id="comments"><div class="comments-head"><b>التعليقات</b></div><div class="comment-list"><div class="comment-row"><i>م</i><div><b>محمد</b><br><small>الفيديو جميل جداً 🔥</small></div></div><div class="comment-row"><i>ل</i><div><b>ليلى</b><br><small>من وين هالمكان؟</small></div></div></div><div class="comment-input"><input placeholder="أضف تعليقاً..."/><button>نشر</button></div></section>
+  <section class="modal" id="cameraModal"><div class="modal-head"><button class="close" id="closeCamera">×</button><span class="modal-title">تصوير جديد</span><button class="switch" id="switchCamera">⟳</button></div><div class="camera-view"><video id="camera" autoplay muted playsinline></video><div class="camera-error" id="cameraError" hidden>اسمح للموقع باستخدام الكاميرا لتسجيل الفيديو</div><div class="progress"><i id="recordProgress"></i></div></div><div class="record-controls"><button class="record-btn" id="recordBtn" aria-label="سجل"></button></div></section>
+  <div class="toast" id="toast">تم</div>
+</main></div>
+<script>
+const toast=document.querySelector('#toast');function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>toast.classList.remove('show'),1400)}
+document.querySelectorAll('.like').forEach(b=>b.onclick=()=>{b.classList.toggle('liked');showToast(b.classList.contains('liked')?'أعجبني':'تم الإلغاء')});document.querySelectorAll('.save').forEach(b=>b.onclick=()=>showToast('تمت الإضافة للمفضلة'));document.querySelectorAll('.share').forEach(b=>b.onclick=()=>showToast('تم نسخ رابط المشاركة'));document.querySelectorAll('.follow').forEach(b=>b.onclick=()=>{b.textContent=b.textContent==='+'?'✓':'+';showToast(b.textContent==='✓'?'تمت المتابعة':'تم إلغاء المتابعة')});
+const comments=document.querySelector('#comments');document.querySelectorAll('.comment').forEach(b=>b.onclick=()=>comments.classList.add('open'));comments.onclick=e=>{if(e.target===comments)comments.classList.remove('open')};document.querySelector('.comment-input button').onclick=()=>{const i=document.querySelector('.comment-input input');if(i.value.trim()){const r=document.createElement('div');r.className='comment-row';r.innerHTML='<i>أ</i><div><b>أنت</b><br><small>'+i.value.replace(/</g,'&lt;')+'</small></div>';document.querySelector('.comment-list').append(r);i.value='';showToast('تم نشر التعليق')}};
+let stream,recorder,chunks=[],facing='user';const modal=document.querySelector('#cameraModal'),video=document.querySelector('#camera'),err=document.querySelector('#cameraError');async function startCamera(){try{stream?.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:720},height:{ideal:1280}},audio:true});video.srcObject=stream;err.hidden=true}catch(e){err.hidden=false}}document.querySelector('#create').onclick=()=>{modal.classList.add('open');startCamera()};document.querySelector('#closeCamera').onclick=()=>{if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());modal.classList.remove('open')};document.querySelector('#switchCamera').onclick=()=>{facing=facing==='user'?'environment':'user';startCamera()};
+const rb=document.querySelector('#recordBtn'),progress=document.querySelector('#recordProgress');rb.onclick=()=>{if(!stream)return;if(recorder?.state==='recording'){recorder.stop();return}chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const post=document.createElement('article');post.className='post';post.innerHTML='<video autoplay loop muted playsinline src="'+url+'"></video><div class="overlay"></div><div class="bottom-info"><div class="creator">فيديوك <span class="verified">✓</span></div><div class="caption">فيديو جديد تم تصويره الآن ✨</div></div>';document.querySelector('#feed').prepend(post);modal.classList.remove('open');stream.getTracks().forEach(t=>t.stop());showToast('تمت إضافة الفيديو')};rb.classList.add('recording');recorder.start();progress.style.width='0';progress.animate([{width:'0%'},{width:'100%'}],{duration:15000,easing:'linear'});setTimeout(()=>{if(recorder?.state==='recording')recorder.stop()},15000)};recorder&&recorder.addEventListener?.('stop',()=>{rb.classList.remove('recording')});
+</script>
+</main></div>
+</body>
+</html>
