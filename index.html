@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <title>تيك توك راش</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Cpath d='M38 12v27a12 12 0 1 1-12-12v8a4 4 0 1 0 4 4V12z' fill='%23fe2c55'/%3E%3Cpath d='M34 12v27a12 12 0 1 1-12-12' fill='none' stroke='%2325f4ee' stroke-width='5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="تيك توك راش">
+        <span class="brand-mark"><i></i><b></b></span>
+        <span>تيك توك</span>
+      </div>
+      <div class="top-actions">
+        <div class="stat"><span>النقاط</span><strong id="score">0</strong></div>
+        <div class="timer" id="timer">01:00</div>
+      </div>
+    </header>
+
+    <section class="game-stage" id="gameStage">
+      <div class="feed-tabs"><button class="active">لك</button><button>متابعون</button></div>
+
+      <article class="video-card" id="videoCard" aria-live="polite">
+        <div class="visual" id="visual">
+          <div class="noise"></div>
+          <div class="orb orb-a"></div>
+          <div class="orb orb-b"></div>
+          <div class="trend-badge" id="trendBadge">ترند 🔥</div>
+          <div class="avatar"><span id="avatarText">ن</span></div>
+          <div class="video-caption">
+            <strong id="creator">@noura_trends</strong>
+            <p id="caption">تحدي الدقائق الثلاث!</p>
+          </div>
+          <div class="side-actions">
+            <button class="side-button like-button" id="likeBtn" aria-label="إعجاب"><span class="heart">♥</span><small id="likesCount">128K</small></button>
+            <button class="side-button" aria-label="تعليق"><span>◯</span><small>4.8K</small></button>
+            <button class="side-button" aria-label="مشاركة"><span>↗</span><small>2.1K</small></button>
+            <button class="disc"><span id="discEmoji">🎧</span></button>
+          </div>
+          <div class="music-row"><span>♫</span><div id="musicName">الصوت الأصلي — noura_trends</div></div>
+        </div>
+      </article>
+
+      <div class="gesture-hint" id="gestureHint">
+        <span>اسحب للأعلى</span>
+        <div class="swipe-arrow">↑</div>
+      </div>
+
+      <div class="combo" id="combo">سلسلة <strong>×1</strong></div>
+      <div class="hearts-layer" id="heartsLayer"></div>
+
+      <div class="control-deck">
+        <button class="action-btn miss" data-action="skip"><span>×</span><small>تخطي</small></button>
+        <button class="action-btn like" data-action="like"><span>♥</span><small>إعجاب</small></button>
+        <button class="action-btn share" data-action="share"><span>↗</span><small>مشاركة</small></button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button><span>⌂</span><small>الرئيسية</small></button>
+      <button><span>⌕</span><small>اكتشف</small></button>
+      <button class="create" id="createBtn">+</button>
+      <button><span>▣</span><small>صندوق الوارد</small></button>
+      <button><span>●</span><small>أنا</small></button>
+    </nav>
+
+    <div class="start-overlay" id="startOverlay">
+      <div class="start-card">
+        <div class="logo-big"><span class="brand-mark"><i></i><b></b></span></div>
+        <h1>تيك توك راش</h1>
+        <p>اعمل إعجاب للفيديوهات الرائجة، شاركها، واترك الباقي. اجمع أكبر عدد من المشاهدات خلال دقيقة!</p>
+        <div class="rules">
+          <div><span class="green">♥</span><b>إعجاب</b><small>ترند = نقاط مضاعفة</small></div>
+          <div><span class="cyan">↗</span><b>مشاركة</b><small>وسّع الانتشار</small></div>
+          <div><span class="pink">×</span><b>تخطي</b><small>لا تخاطر بالمدة</small></div>
+        </div>
+        <button class="play-button" id="playButton">ابدأ اللعب <span>▶</span></button>
+        <div class="best">أفضل نتيجة: <strong id="bestScore">0</strong></div>
+      </div>
+    </div>
+
+    <div class="result-overlay" id="resultOverlay">
+      <div class="result-card">
+        <div class="confetti">✦ &nbsp; ♥ &nbsp; ✦</div>
+        <p>المشاهدات النهائية</p>
+        <h2 id="finalScore">0</h2>
+        <div class="result-stats">
+          <div><strong id="finalLikes">0</strong><span>إعجابات</span></div>
+          <div><strong id="finalShares">0</strong><span>مشاركات</span></div>
+          <div><strong id="finalStreak">×0</strong><span>أفضل سلسلة</span></div>
+        </div>
+        <button class="play-button" id="restartButton">العب مرة أخرى <span>↻</span></button>
+      </div>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
